@@ -14,7 +14,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>26</maven.compiler.release>
         <javafx.version>26</javafx.version>
-        <exec.mainClass>com.mycompany.ecocampus.EcoCampusApp</exec.mainClass>
+        <exec.mainClass>com.mycompany.ecocampus.view.EcoCampusApp</exec.mainClass>
     </properties>
 
     <dependencies>
@@ -44,7 +44,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <mainClass>com.mycompany.ecocampus.EcoCampusApp</mainClass>
+                    <mainClass>com.mycompany.ecocampus.view.EcoCampusApp</mainClass>
                 </configuration>
             </plugin>
             <plugin>
