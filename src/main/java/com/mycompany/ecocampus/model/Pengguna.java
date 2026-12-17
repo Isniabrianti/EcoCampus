@@ -5,7 +5,7 @@ package com.mycompany.ecocampus.model;
  *
  * @author EcoCampus Team
  */
-public class Pengguna {
+public abstract class Pengguna {
     private String nama;
     private String username;
     private String password;
