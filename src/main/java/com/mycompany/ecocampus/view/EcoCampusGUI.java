@@ -1,4 +1,3 @@
-
 package com.mycompany.ecocampus.view;
 
 import com.mycompany.ecocampus.controller.LoginController;
@@ -81,6 +80,10 @@ public class EcoCampusGUI {
         Button tombolLogin = tombolUtama("Masuk");
         tombolLogin.setMaxWidth(Double.MAX_VALUE);
 
+        Button tombolRegister = tombolSekunder("Daftar Akun");
+        tombolRegister.setMaxWidth(Double.MAX_VALUE);
+        tombolRegister.setOnAction(e -> tampilkanRegister());
+
         Label pesan = new Label();
         pesan.setTextFill(Color.web("#C0392B"));
 
@@ -114,7 +117,8 @@ public class EcoCampusGUI {
                 new Label("Password"),
                 password,
                 tombolLogin,
-                pesan
+                pesan,
+                tombolRegister
         );
 
         form.setAlignment(Pos.CENTER_LEFT);
@@ -134,6 +138,148 @@ public class EcoCampusGUI {
         halaman.setStyle("-fx-background-color: " + LATAR + ";");
 
         stage.setTitle("EcoCampus - Login");
+        stage.setScene(new Scene(halaman, 1100, 700));
+        stage.show();
+    }
+
+    // =========================
+    // HALAMAN REGISTER
+    // =========================
+
+    public void tampilkanRegister() {
+
+        Label logo = new Label("🌿 EcoCampus");
+        logo.setFont(Font.font("Arial", 30));
+        logo.setTextFill(Color.web(HIJAU_TUA));
+
+        Label subtitle = new Label("Buat akun mahasiswa EcoCampus");
+        subtitle.setTextFill(Color.web(ABU));
+
+        Label judul = new Label("Daftar Akun Baru");
+        judul.setFont(Font.font("Arial", 23));
+        judul.setTextFill(Color.web(HIJAU_TUA));
+        judul.setMaxWidth(Double.MAX_VALUE);
+        judul.setAlignment(Pos.CENTER);
+
+        Label keterangan = new Label(
+                "Silakan isi data diri untuk membuat akun."
+        );
+        keterangan.setTextFill(Color.web(ABU));
+        keterangan.setMaxWidth(Double.MAX_VALUE);
+        keterangan.setAlignment(Pos.CENTER);
+        
+        TextField nama = new TextField();
+        nama.setPromptText("Masukkan nama lengkap");
+        nama.setPrefHeight(42);
+        aturInput(nama);
+
+        TextField npm = new TextField();
+        npm.setPromptText("Masukkan NPM");
+        npm.setPrefHeight(42);
+        aturInput(npm);
+
+        TextField username = new TextField();
+        username.setPromptText("Buat username");
+        username.setPrefHeight(42);
+        aturInput(username);
+
+        PasswordField password = new PasswordField();
+        password.setPromptText("Buat password");
+        password.setPrefHeight(42);
+        aturInput(password);
+
+        PasswordField konfirmasi = new PasswordField();
+        konfirmasi.setPromptText("Ulangi password");
+        konfirmasi.setPrefHeight(42);
+        aturInput(konfirmasi);
+
+        Label pesan = new Label();
+        pesan.setWrapText(true);
+        pesan.setTextFill(Color.web("#C0392B"));
+
+        Button daftar = tombolUtama("Daftar");
+        daftar.setMaxWidth(Double.MAX_VALUE);
+
+        Button kembali = tombolSekunder("Kembali ke Login");
+        kembali.setMaxWidth(Double.MAX_VALUE);
+
+        daftar.setOnAction(e -> {
+            if (nama.getText().isBlank()
+                    || npm.getText().isBlank()
+                    || username.getText().isBlank()
+                    || password.getText().isBlank()
+                    || konfirmasi.getText().isBlank()) {
+                pesan.setText("Semua kolom harus diisi!");
+                return;
+            }
+
+            if (!password.getText().equals(konfirmasi.getText())) {
+                pesan.setText("Konfirmasi password tidak sama!");
+                return;
+            }
+
+            String hasil = loginController.register(
+                    nama.getText(),
+                    npm.getText(),
+                    username.getText(),
+                    password.getText()
+            );
+
+            if (hasil != null) {
+                pesan.setText(hasil);
+                return;
+            }
+
+            tampilkanPesan(
+                    Alert.AlertType.INFORMATION,
+                    "Registrasi Berhasil",
+                    "Akun berhasil dibuat. Silakan login."
+            );
+            tampilkanLogin();
+        });
+
+        kembali.setOnAction(e -> tampilkanLogin());
+
+        VBox form = new VBox(
+                10,
+                judul,
+                keterangan,
+                new Label("Nama Lengkap"), nama,
+                new Label("NPM"), npm,
+                new Label("Username"), username,
+                new Label("Password"), password,
+                new Label("Konfirmasi Password"), konfirmasi,
+                daftar,
+                pesan,
+                kembali
+        );
+        form.setAlignment(Pos.CENTER_LEFT);
+
+        VBox card = new VBox(18, logo, subtitle, form);
+        card.setPadding(new Insets(30));
+        card.setMaxWidth(440);
+        card.setStyle(
+                "-fx-background-color: white;"
+                + "-fx-background-radius: 18;"
+                + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 20, 0, 0, 5);"
+        );
+        
+        VBox isiScroll = new VBox(card);
+        isiScroll.setAlignment(Pos.CENTER);
+        isiScroll.setPadding(new Insets(5));
+
+        ScrollPane scroll = new ScrollPane(isiScroll);
+        scroll.setFitToWidth(true);
+        scroll.setMaxWidth(500);
+        scroll.setPrefWidth(500);
+        scroll.setStyle("-fx-background-color: transparent;");
+
+        VBox halaman = new VBox(scroll);
+        halaman.setAlignment(Pos.CENTER);
+        halaman.setPadding(new Insets(25));
+        halaman.setStyle("-fx-background-color: " + LATAR + ";");
+
+        stage.setTitle("EcoCampus - Register");
         stage.setScene(new Scene(halaman, 1100, 700));
         stage.show();
     }
