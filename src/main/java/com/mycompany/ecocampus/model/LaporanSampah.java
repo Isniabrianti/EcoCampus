@@ -1,13 +1,8 @@
+
 package com.mycompany.ecocampus.model;
 
 /**
- * Class LaporanSampah digunakan untuk menyimpan data laporan
- * sampah yang dibuat oleh mahasiswa.
- *
- * Data yang disimpan meliputi ID laporan, NPM pelapor, lokasi,
- * jenis sampah, deskripsi, dan status penanganan.
- *
- * @author EcoCampus Team
+ * Model untuk menyimpan data laporan sampah.
  */
 public class LaporanSampah {
 
@@ -17,10 +12,8 @@ public class LaporanSampah {
     private String jenisSampah;
     private String deskripsi;
     private String status;
+    private boolean diarsipkan;
 
-    /**
-     * Constructor untuk membuat objek laporan sampah baru.
-     */
     public LaporanSampah(
             int idLaporan,
             String npmPelapor,
@@ -34,6 +27,7 @@ public class LaporanSampah {
         this.jenisSampah = jenisSampah;
         this.deskripsi = deskripsi;
         this.status = "Menunggu Penanganan";
+        this.diarsipkan = false;
     }
 
     public int getIdLaporan() {
@@ -60,6 +54,10 @@ public class LaporanSampah {
         return status;
     }
 
+    public boolean isDiarsipkan() {
+        return diarsipkan;
+    }
+
     public void setIdLaporan(int idLaporan) {
         this.idLaporan = idLaporan;
     }
@@ -82,5 +80,9 @@ public class LaporanSampah {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public void setDiarsipkan(boolean diarsipkan) {
+        this.diarsipkan = diarsipkan;
     }
 }

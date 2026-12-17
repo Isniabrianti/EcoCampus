@@ -1,24 +1,23 @@
+
 package com.mycompany.ecocampus.controller;
+
+import com.mycompany.ecocampus.model.LaporanSampah;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
+
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+
 import java.util.ArrayList;
 import java.util.List;
 
-import com.mycompany.ecocampus.model.LaporanSampah;
-
 /**
- * Class LaporanController bertugas mengelola seluruh proses
- * pengelolaan laporan sampah pada aplikasi EcoCampus.
- *
- * Data laporan disimpan dalam file CSV.
- *
- * @author EcoCampus Team
+ * Controller untuk mengelola laporan sampah EcoCampus.
+ * Data disimpan menggunakan file CSV.
  */
 public class LaporanController {
 
@@ -26,34 +25,38 @@ public class LaporanController {
             new ArrayList<>();
 
     private int nomorLaporan = 1;
+
     private final Path fileLaporan =
             Paths.get("data", "laporan.csv");
 
-    /**
-     * Constructor untuk membuat controller dan memuat data laporan.
-     */
     public LaporanController() {
         buatFile();
         muatData();
     }
 
-    /**
-     * Membuat file CSV jika belum tersedia.
-     */
+    // =========================================
+    // MEMBUAT FILE CSV
+    // =========================================
+
     private void buatFile() {
         try {
             Files.createDirectories(fileLaporan.getParent());
 
             if (!Files.exists(fileLaporan)) {
-                try (BufferedWriter writer = Files.newBufferedWriter(
-                        fileLaporan, StandardCharsets.UTF_8)) {
+                try (BufferedWriter writer =
+                        Files.newBufferedWriter(
+                                fileLaporan,
+                                StandardCharsets.UTF_8)) {
 
                     writer.write(
-                            "idLaporan,npmPelapor,lokasi,jenisSampah,deskripsi,status"
+                            "idLaporan,npmPelapor,lokasi,jenisSampah,"
+                            + "deskripsi,status,diarsipkan"
                     );
+
                     writer.newLine();
                 }
             }
+
         } catch (IOException e) {
             throw new IllegalStateException(
                     "Gagal membuat file laporan.csv!", e
@@ -61,15 +64,19 @@ public class LaporanController {
         }
     }
 
-    /**
-     * Memuat data laporan dari file CSV.
-     */
+    // =========================================
+    // MEMUAT DATA CSV
+    // =========================================
+
     private void muatData() {
         daftarLaporan.clear();
+
         int idTerbesar = 0;
 
-        try (BufferedReader reader = Files.newBufferedReader(
-                fileLaporan, StandardCharsets.UTF_8)) {
+        try (BufferedReader reader =
+                Files.newBufferedReader(
+                        fileLaporan,
+                        StandardCharsets.UTF_8)) {
 
             String baris;
             boolean barisPertama = true;
@@ -87,7 +94,8 @@ public class LaporanController {
 
                 List<String> data = bacaCSV(baris);
 
-                if (data.size() != 6) {
+                // Format lama 6 kolom, format baru 7 kolom.
+                if (data.size() < 6) {
                     continue;
                 }
 
@@ -102,6 +110,18 @@ public class LaporanController {
                 );
 
                 laporan.setStatus(data.get(5));
+
+                boolean arsip = false;
+
+                if (data.size() >= 7) {
+                    arsip = Boolean.parseBoolean(data.get(6));
+                } else if ("Selesai".equals(data.get(5))) {
+                    // Migrasi laporan lama yang sudah selesai.
+                    arsip = true;
+                }
+
+                laporan.setDiarsipkan(arsip);
+
                 daftarLaporan.add(laporan);
 
                 if (id > idTerbesar) {
@@ -111,6 +131,9 @@ public class LaporanController {
 
             nomorLaporan = idTerbesar + 1;
 
+            // Menyimpan ulang dengan format CSV terbaru.
+            simpanData();
+
         } catch (IOException | NumberFormatException e) {
             throw new IllegalStateException(
                     "Gagal membaca data laporan!", e
@@ -118,54 +141,74 @@ public class LaporanController {
         }
     }
 
-    /**
-     * Membaca satu baris CSV, termasuk data yang menggunakan tanda kutip.
-     */
+    // =========================================
+    // MEMBACA FORMAT CSV
+    // =========================================
+
     private List<String> bacaCSV(String baris) {
         List<String> hasil = new ArrayList<>();
+
         StringBuilder nilai = new StringBuilder();
+
         boolean dalamKutipan = false;
 
         for (int i = 0; i < baris.length(); i++) {
             char karakter = baris.charAt(i);
 
             if (karakter == '"') {
-                if (dalamKutipan && i + 1 < baris.length()
+
+                if (dalamKutipan
+                        && i + 1 < baris.length()
                         && baris.charAt(i + 1) == '"') {
+
                     nilai.append('"');
                     i++;
+
                 } else {
                     dalamKutipan = !dalamKutipan;
                 }
+
             } else if (karakter == ',' && !dalamKutipan) {
                 hasil.add(nilai.toString());
                 nilai.setLength(0);
+
             } else {
                 nilai.append(karakter);
             }
         }
 
         hasil.add(nilai.toString());
+
         return hasil;
     }
 
-    /**
-     * Mengubah nilai menjadi format CSV.
-     */
+    // =========================================
+    // FORMAT CSV
+    // =========================================
+
     private String formatCSV(String nilai) {
+        if (nilai == null) {
+            nilai = "";
+        }
+
         return "\"" + nilai.replace("\"", "\"\"") + "\"";
     }
 
-    /**
-     * Menyimpan seluruh data laporan ke file CSV.
-     */
+    // =========================================
+    // MENYIMPAN DATA
+    // =========================================
+
     private void simpanData() {
-        try (BufferedWriter writer = Files.newBufferedWriter(
-                fileLaporan, StandardCharsets.UTF_8)) {
+        try (BufferedWriter writer =
+                Files.newBufferedWriter(
+                        fileLaporan,
+                        StandardCharsets.UTF_8)) {
 
             writer.write(
-                    "idLaporan,npmPelapor,lokasi,jenisSampah,deskripsi,status"
+                    "idLaporan,npmPelapor,lokasi,jenisSampah,"
+                    + "deskripsi,status,diarsipkan"
             );
+
             writer.newLine();
 
             for (LaporanSampah laporan : daftarLaporan) {
@@ -175,7 +218,8 @@ public class LaporanController {
                         + formatCSV(laporan.getLokasi()) + ","
                         + formatCSV(laporan.getJenisSampah()) + ","
                         + formatCSV(laporan.getDeskripsi()) + ","
-                        + formatCSV(laporan.getStatus())
+                        + formatCSV(laporan.getStatus()) + ","
+                        + laporan.isDiarsipkan()
                 );
 
                 writer.newLine();
@@ -188,15 +232,10 @@ public class LaporanController {
         }
     }
 
-    /**
-     * Membuat laporan sampah baru.
-     *
-     * @param npmPelapor NPM mahasiswa pembuat laporan
-     * @param lokasi lokasi ditemukannya sampah
-     * @param jenisSampah jenis sampah yang dilaporkan
-     * @param deskripsi keterangan tambahan laporan
-     * @return objek laporan yang berhasil dibuat
-     */
+    // =========================================
+    // MEMBUAT LAPORAN
+    // =========================================
+
     public LaporanSampah buatLaporan(
             String npmPelapor,
             String lokasi,
@@ -226,6 +265,7 @@ public class LaporanController {
         try {
             simpanData();
             nomorLaporan++;
+
         } catch (IllegalStateException e) {
             daftarLaporan.remove(laporan);
             throw e;
@@ -234,16 +274,50 @@ public class LaporanController {
         return laporan;
     }
 
-    /**
-     * Mengambil seluruh daftar laporan.
-     */
+    // =========================================
+    // MENGAMBIL SELURUH LAPORAN
+    // =========================================
+
     public List<LaporanSampah> getDaftarLaporan() {
         return new ArrayList<>(daftarLaporan);
     }
 
-    /**
-     * Mengambil laporan berdasarkan NPM mahasiswa.
-     */
+    // =========================================
+    // MENGAMBIL LAPORAN AKTIF
+    // =========================================
+
+    public List<LaporanSampah> getDaftarLaporanAktif() {
+        List<LaporanSampah> hasil = new ArrayList<>();
+
+        for (LaporanSampah laporan : daftarLaporan) {
+            if (!laporan.isDiarsipkan()) {
+                hasil.add(laporan);
+            }
+        }
+
+        return hasil;
+    }
+
+    // =========================================
+    // MENGAMBIL LAPORAN ARSIP
+    // =========================================
+
+    public List<LaporanSampah> getDaftarLaporanArsip() {
+        List<LaporanSampah> hasil = new ArrayList<>();
+
+        for (LaporanSampah laporan : daftarLaporan) {
+            if (laporan.isDiarsipkan()) {
+                hasil.add(laporan);
+            }
+        }
+
+        return hasil;
+    }
+
+    // =========================================
+    // LAPORAN BERDASARKAN NPM
+    // =========================================
+
     public List<LaporanSampah> getLaporanByNpm(String npm) {
         List<LaporanSampah> hasil = new ArrayList<>();
 
@@ -256,11 +330,11 @@ public class LaporanController {
         return hasil;
     }
 
-    /**
-     * Mengubah status penanganan laporan berdasarkan ID.
-     */
-    public boolean ubahStatusLaporan(int id, String status) {
+    // =========================================
+    // MENGUBAH STATUS LAPORAN
+    // =========================================
 
+    public boolean ubahStatusLaporan(int id, String status) {
         if (status == null
                 || (!status.equals("Menunggu Penanganan")
                 && !status.equals("Sedang Diproses")
@@ -272,15 +346,51 @@ public class LaporanController {
         }
 
         for (LaporanSampah laporan : daftarLaporan) {
-            if (laporan.getIdLaporan() == id) {
+            if (laporan.getIdLaporan() == id
+                    && !laporan.isDiarsipkan()) {
 
                 String statusLama = laporan.getStatus();
+                boolean arsipLama = laporan.isDiarsipkan();
+
                 laporan.setStatus(status);
+
+                // Otomatis masuk arsip jika status selesai.
+                laporan.setDiarsipkan(
+                        "Selesai".equals(status)
+                );
 
                 try {
                     simpanData();
+
                 } catch (IllegalStateException e) {
                     laporan.setStatus(statusLama);
+                    laporan.setDiarsipkan(arsipLama);
+                    throw e;
+                }
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // =========================================
+    // MENGEMBALIKAN LAPORAN DARI ARSIP
+    // =========================================
+
+    public boolean kembalikanLaporan(int id) {
+        for (LaporanSampah laporan : daftarLaporan) {
+            if (laporan.getIdLaporan() == id
+                    && laporan.isDiarsipkan()) {
+
+                laporan.setDiarsipkan(false);
+
+                try {
+                    simpanData();
+
+                } catch (IllegalStateException e) {
+                    laporan.setDiarsipkan(true);
                     throw e;
                 }
 

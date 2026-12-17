@@ -1,3 +1,4 @@
+
 package com.mycompany.ecocampus.view;
 
 import com.mycompany.ecocampus.controller.LoginController;
@@ -16,6 +17,9 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
+
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class EcoCampusGUI {
@@ -29,7 +33,6 @@ public class EcoCampusGUI {
     private final String HIJAU_TUA = "#214E3D";
     private final String HIJAU = "#6B9B7A";
     private final String HIJAU_MUDA = "#E5F0E7";
-    private final String PUTIH = "#FFFFFF";
     private final String LATAR = "#F4F7F4";
     private final String ABU = "#718278";
 
@@ -43,30 +46,19 @@ public class EcoCampusGUI {
         this.laporanController = laporanController;
     }
 
-    // =========================
-    // HALAMAN LOGIN
-    // =========================
+    // =====================================================
+    // LOGIN
+    // =====================================================
 
     public void tampilkanLogin() {
 
-        Label logo = new Label("🌿 EcoCampus");
+        Label logo = new Label("EcoCampus");
         logo.setFont(Font.font("Arial", 30));
         logo.setTextFill(Color.web(HIJAU_TUA));
 
         Label subtitle = new Label(
                 "Sistem Informasi Pelaporan dan Pengelolaan Sampah"
         );
-        subtitle.setWrapText(true);
-        subtitle.setTextFill(Color.web(ABU));
-
-        Label judul = new Label("Selamat Datang!");
-        judul.setFont(Font.font("Arial", 23));
-        judul.setTextFill(Color.web(HIJAU_TUA));
-
-        Label keterangan = new Label(
-                "Silakan masuk untuk melanjutkan"
-        );
-        keterangan.setTextFill(Color.web(ABU));
 
         TextField username = new TextField();
         username.setPromptText("Masukkan username");
@@ -78,17 +70,16 @@ public class EcoCampusGUI {
         password.setPrefHeight(42);
         aturInput(password);
 
-        Button tombolLogin = tombolUtama("Masuk");
-        tombolLogin.setMaxWidth(Double.MAX_VALUE);
+        Button masuk = tombolUtama("Masuk");
+        masuk.setMaxWidth(Double.MAX_VALUE);
 
-        Button tombolRegister = tombolSekunder("Daftar Akun");
-        tombolRegister.setMaxWidth(Double.MAX_VALUE);
-        tombolRegister.setOnAction(e -> tampilkanRegister());
+        Button register = tombolSekunder("Daftar Akun");
+        register.setMaxWidth(Double.MAX_VALUE);
 
         Label pesan = new Label();
         pesan.setTextFill(Color.web("#C0392B"));
 
-        tombolLogin.setOnAction(e -> {
+        masuk.setOnAction(e -> {
 
             Pengguna pengguna = loginController.login(
                     username.getText(),
@@ -109,29 +100,21 @@ public class EcoCampusGUI {
             }
         });
 
+        register.setOnAction(e -> tampilkanRegister());
+
         VBox form = new VBox(
                 12,
-                judul,
-                keterangan,
+                new Label("Selamat Datang!"),
                 new Label("Username"),
                 username,
                 new Label("Password"),
                 password,
-                tombolLogin,
+                masuk,
                 pesan,
-                tombolRegister
+                register
         );
 
-        form.setAlignment(Pos.CENTER_LEFT);
-
-        VBox card = new VBox(20, logo, subtitle, form);
-        card.setPadding(new Insets(35));
-        card.setMaxWidth(420);
-        card.setStyle(
-                "-fx-background-color: white;" +
-                "-fx-background-radius: 18;" +
-                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 20, 0, 0, 5);"
-        );
+        VBox card = buatCard(logo, subtitle, form);
 
         VBox halaman = new VBox(card);
         halaman.setAlignment(Pos.CENTER);
@@ -143,55 +126,34 @@ public class EcoCampusGUI {
         stage.show();
     }
 
-    // =========================
-    // HALAMAN REGISTER
-    // =========================
+    // =====================================================
+    // REGISTER
+    // =====================================================
 
     public void tampilkanRegister() {
 
-        Label logo = new Label("🌿 EcoCampus");
+        Label logo = new Label("EcoCampus");
         logo.setFont(Font.font("Arial", 30));
         logo.setTextFill(Color.web(HIJAU_TUA));
 
-        Label subtitle = new Label("Buat akun mahasiswa EcoCampus");
-        subtitle.setTextFill(Color.web(ABU));
-
-        Label judul = new Label("Daftar Akun Baru");
-        judul.setFont(Font.font("Arial", 23));
-        judul.setTextFill(Color.web(HIJAU_TUA));
-        judul.setMaxWidth(Double.MAX_VALUE);
-        judul.setAlignment(Pos.CENTER);
-
-        Label keterangan = new Label(
-                "Silakan isi data diri untuk membuat akun."
-        );
-        keterangan.setTextFill(Color.web(ABU));
-        keterangan.setMaxWidth(Double.MAX_VALUE);
-        keterangan.setAlignment(Pos.CENTER);
-        
         TextField nama = new TextField();
-        nama.setPromptText("Masukkan nama lengkap");
-        nama.setPrefHeight(42);
+        nama.setPromptText("Nama lengkap");
         aturInput(nama);
 
         TextField npm = new TextField();
-        npm.setPromptText("Masukkan NPM");
-        npm.setPrefHeight(42);
+        npm.setPromptText("NPM");
         aturInput(npm);
 
         TextField username = new TextField();
-        username.setPromptText("Buat username");
-        username.setPrefHeight(42);
+        username.setPromptText("Username");
         aturInput(username);
 
         PasswordField password = new PasswordField();
-        password.setPromptText("Buat password");
-        password.setPrefHeight(42);
+        password.setPromptText("Password");
         aturInput(password);
 
         PasswordField konfirmasi = new PasswordField();
-        konfirmasi.setPromptText("Ulangi password");
-        konfirmasi.setPrefHeight(42);
+        konfirmasi.setPromptText("Konfirmasi password");
         aturInput(konfirmasi);
 
         Label pesan = new Label();
@@ -199,17 +161,19 @@ public class EcoCampusGUI {
         pesan.setTextFill(Color.web("#C0392B"));
 
         Button daftar = tombolUtama("Daftar");
-        daftar.setMaxWidth(Double.MAX_VALUE);
-
         Button kembali = tombolSekunder("Kembali ke Login");
+
+        daftar.setMaxWidth(Double.MAX_VALUE);
         kembali.setMaxWidth(Double.MAX_VALUE);
 
         daftar.setOnAction(e -> {
+
             if (nama.getText().isBlank()
                     || npm.getText().isBlank()
                     || username.getText().isBlank()
                     || password.getText().isBlank()
                     || konfirmasi.getText().isBlank()) {
+
                 pesan.setText("Semua kolom harus diisi!");
                 return;
             }
@@ -233,9 +197,10 @@ public class EcoCampusGUI {
 
             tampilkanPesan(
                     Alert.AlertType.INFORMATION,
-                    "Registrasi Berhasil",
-                    "Akun berhasil dibuat. Silakan login."
+                    "Berhasil",
+                    "Akun berhasil dibuat!"
             );
+
             tampilkanLogin();
         });
 
@@ -243,8 +208,7 @@ public class EcoCampusGUI {
 
         VBox form = new VBox(
                 10,
-                judul,
-                keterangan,
+                new Label("Daftar Akun Baru"),
                 new Label("Nama Lengkap"), nama,
                 new Label("NPM"), npm,
                 new Label("Username"), username,
@@ -254,28 +218,10 @@ public class EcoCampusGUI {
                 pesan,
                 kembali
         );
-        form.setAlignment(Pos.CENTER_LEFT);
 
-        VBox card = new VBox(18, logo, subtitle, form);
-        card.setPadding(new Insets(30));
-        card.setMaxWidth(440);
-        card.setStyle(
-                "-fx-background-color: white;"
-                + "-fx-background-radius: 18;"
-                + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 20, 0, 0, 5);"
-        );
-        
-        VBox isiScroll = new VBox(card);
-        isiScroll.setAlignment(Pos.CENTER);
-        isiScroll.setPadding(new Insets(5));
+        VBox card = buatCard(logo, form);
 
-        ScrollPane scroll = new ScrollPane(isiScroll);
-        scroll.setFitToWidth(true);
-        scroll.setMaxWidth(500);
-        scroll.setPrefWidth(500);
-        scroll.setStyle("-fx-background-color: transparent;");
-
-        VBox halaman = new VBox(scroll);
+        VBox halaman = new VBox(card);
         halaman.setAlignment(Pos.CENTER);
         halaman.setPadding(new Insets(25));
         halaman.setStyle("-fx-background-color: " + LATAR + ";");
@@ -284,106 +230,26 @@ public class EcoCampusGUI {
         stage.setScene(new Scene(halaman, 1100, 700));
         stage.show();
     }
-    
-    // =========================
-    // BERANDA MAHASISWA
-    // =========================
 
-    public void tampilkanBerandaMahasiswa() {
-
-        BorderPane halaman = new BorderPane();
-        halaman.setLeft(buatSidebarMahasiswa());
-
-        Label judul = new Label("Beranda EcoCampus");
-        judul.setFont(Font.font("Arial", 26));
-        judul.setTextFill(Color.web(HIJAU_TUA));
-
-        Label keterangan = new Label(
-                "Pantau laporan sampah yang dibuat oleh seluruh mahasiswa "
-                + "di lingkungan kampus."
-        );
-        keterangan.setWrapText(true);
-        keterangan.setTextFill(Color.web(ABU));
-
-        VBox header = new VBox(8, judul, keterangan);
-
-        // Mengambil seluruh laporan mahasiswa
-        List<LaporanSampah> semuaLaporan =
-                laporanController.getDaftarLaporan();
-
-        Label jumlah = new Label(
-                "Total laporan seluruh mahasiswa: " + semuaLaporan.size()
-        );
-        jumlah.setFont(Font.font("Arial", 14));
-        jumlah.setTextFill(Color.web(ABU));
-
-        Label judulTabel = new Label("Daftar Laporan Mahasiswa");
-        judulTabel.setFont(Font.font("Arial", 19));
-        judulTabel.setTextFill(Color.web(HIJAU_TUA));
-
-        TableView<LaporanSampah> tabel = buatTabelLaporan();
-
-        // Menampilkan seluruh laporan
-        tabel.setItems(
-                FXCollections.observableArrayList(semuaLaporan)
-        );
-
-        VBox konten = new VBox(
-                20,
-                header,
-                jumlah,
-                judulTabel,
-                tabel
-        );
-
-        konten.setPadding(new Insets(30));
-        konten.setStyle("-fx-background-color: " + LATAR + ";");
-
-        VBox.setVgrow(tabel, Priority.ALWAYS);
-
-        halaman.setCenter(konten);
-
-        stage.setTitle("EcoCampus - Beranda");
-        stage.setScene(new Scene(halaman, 1150, 720));
-        stage.show();
-    }
-
-    // =========================
+    // =====================================================
     // DASHBOARD MAHASISWA
-    // =========================
+    // =====================================================
 
     public void tampilkanDashboardMahasiswa() {
 
         BorderPane halaman = new BorderPane();
         halaman.setLeft(buatSidebarMahasiswa());
 
-        Label judul = new Label("Dashboard Mahasiswa");
-        judul.setFont(Font.font("Arial", 26));
-        judul.setTextFill(Color.web(HIJAU_TUA));
+        Mahasiswa mahasiswa = (Mahasiswa) penggunaAktif;
 
-        Label sapaan = new Label(
-                "Selamat datang, " + penggunaAktif.getNama()
-                + "! Pantau laporan sampah lingkungan kampus."
-        );
-        sapaan.setTextFill(Color.web(ABU));
+        List<LaporanSampah> daftar =
+                laporanController.getLaporanByNpm(mahasiswa.getNpm());
 
-        VBox header = new VBox(8, judul, sapaan);
-
-        // Mengambil NPM mahasiswa yang sedang login
-        Mahasiswa mahasiswaAktif = (Mahasiswa) penggunaAktif;
-        String npm = mahasiswaAktif.getNpm();
-
-        // Mengambil laporan berdasarkan NPM mahasiswa
-        List<LaporanSampah> laporanMahasiswa =
-                laporanController.getLaporanByNpm(npm);
-
-        // Menghitung statistik laporan milik mahasiswa
-        int total = laporanMahasiswa.size();
         int menunggu = 0;
         int diproses = 0;
         int selesai = 0;
 
-        for (LaporanSampah laporan : laporanMahasiswa) {
+        for (LaporanSampah laporan : daftar) {
 
             if (laporan.getStatus().equals("Menunggu Penanganan")) {
                 menunggu++;
@@ -394,62 +260,54 @@ public class EcoCampusGUI {
             }
         }
 
+        Label judul = judulHalaman("Dashboard Mahasiswa");
+
+        Label sapaan = new Label(
+                "Selamat datang, " + mahasiswa.getNama() + "!"
+        );
+
         HBox statistik = new HBox(
                 15,
-                buatKartuStatistik("Total Laporan", total, HIJAU_MUDA),
+                buatKartuStatistik("Total Laporan", daftar.size(), HIJAU_MUDA),
                 buatKartuStatistik("Menunggu", menunggu, "#FFF2D9"),
                 buatKartuStatistik("Diproses", diproses, "#E4ECFA"),
                 buatKartuStatistik("Selesai", selesai, "#DFF3E7")
         );
 
         Label judulTabel = new Label("Riwayat Laporan");
-        judulTabel.setFont(Font.font("Arial", 19));
-        judulTabel.setTextFill(Color.web(HIJAU_TUA));
 
-        // Membuat tabel khusus laporan mahasiswa yang sedang login
-        TableView<LaporanSampah> tabel = buatTabelLaporan();
-        tabel.setItems(
-                FXCollections.observableArrayList(laporanMahasiswa)
-        );
+        TableView<LaporanSampah> tabel =
+                buatTabelLaporan(daftar);
 
         VBox konten = new VBox(
-                25,
-                header,
+                22,
+                judul,
+                sapaan,
                 statistik,
                 judulTabel,
                 tabel
         );
 
-        konten.setPadding(new Insets(30));
-        konten.setStyle("-fx-background-color: " + LATAR + ";");
-
-        VBox.setVgrow(tabel, Priority.ALWAYS);
+        aturKonten(konten, tabel);
 
         halaman.setCenter(konten);
 
-        stage.setTitle("EcoCampus - Dashboard Mahasiswa");
-        stage.setScene(new Scene(halaman, 1150, 720));
-        stage.show();
+        tampilkanScene(
+                halaman,
+                "EcoCampus - Dashboard Mahasiswa"
+        );
     }
 
-    // =========================
-    // FORM LAPORAN MAHASISWA
-    // =========================
+    // =====================================================
+    // FORM LAPORAN
+    // =====================================================
 
     public void tampilkanFormLaporan() {
 
         BorderPane halaman = new BorderPane();
         halaman.setLeft(buatSidebarMahasiswa());
 
-        Label judul = new Label("Buat Laporan Sampah");
-        judul.setFont(Font.font("Arial", 25));
-        judul.setTextFill(Color.web(HIJAU_TUA));
-
-        Label keterangan = new Label(
-                "Silakan isi informasi sampah yang ditemukan di lingkungan kampus."
-        );
-        keterangan.setWrapText(true);
-        keterangan.setTextFill(Color.web(ABU));
+        Label judul = judulHalaman("Buat Laporan Sampah");
 
         ComboBox<String> lokasi = new ComboBox<>(
                 FXCollections.observableArrayList(
@@ -460,9 +318,10 @@ public class EcoCampusGUI {
                         "Matematika",
                         "Fisika",
                         "Mipa Terpadu",
-                        "Labolatorium Terpadu"
+                        "Laboratorium Terpadu"
                 )
         );
+
         lokasi.setPromptText("Pilih lokasi");
         lokasi.setMaxWidth(Double.MAX_VALUE);
 
@@ -475,13 +334,14 @@ public class EcoCampusGUI {
                         "Lainnya"
                 )
         );
+
         jenis.setPromptText("Pilih jenis sampah");
         jenis.setMaxWidth(Double.MAX_VALUE);
 
         TextArea deskripsi = new TextArea();
-        deskripsi.setPromptText("Tuliskan deskripsi laporan...");
-        deskripsi.setPrefRowCount(5);
+        deskripsi.setPromptText("Deskripsi laporan...");
         deskripsi.setWrapText(true);
+        deskripsi.setPrefRowCount(5);
 
         Label pesan = new Label();
         pesan.setTextFill(Color.web("#C0392B"));
@@ -495,15 +355,16 @@ public class EcoCampusGUI {
                     || jenis.getValue() == null
                     || deskripsi.getText().isBlank()) {
 
-                pesan.setText("Semua data laporan harus diisi!");
+                pesan.setText("Semua data harus diisi!");
                 return;
             }
 
             try {
-                Mahasiswa mahasiswaAktif = (Mahasiswa) penggunaAktif;
+
+                Mahasiswa mahasiswa = (Mahasiswa) penggunaAktif;
 
                 laporanController.buatLaporan(
-                        mahasiswaAktif.getNpm(),
+                        mahasiswa.getNpm(),
                         lokasi.getValue(),
                         jenis.getValue(),
                         deskripsi.getText()
@@ -517,7 +378,7 @@ public class EcoCampusGUI {
 
                 tampilkanDashboardMahasiswa();
 
-            } catch (IllegalArgumentException ex) {
+            } catch (RuntimeException ex) {
                 pesan.setText(ex.getMessage());
             }
         });
@@ -527,119 +388,97 @@ public class EcoCampusGUI {
         VBox form = new VBox(
                 12,
                 judul,
-                keterangan,
                 new Label("Lokasi"),
                 lokasi,
                 new Label("Jenis Sampah"),
                 jenis,
                 new Label("Deskripsi"),
                 deskripsi,
-                pesan,
-                new HBox(10, simpan, kembali)
+                new HBox(10, simpan, kembali),
+                pesan
         );
 
-        form.setPadding(new Insets(30));
         form.setMaxWidth(650);
+        form.setPadding(new Insets(30));
         form.setStyle(
-                "-fx-background-color: white;" +
-                "-fx-background-radius: 15;"
+                "-fx-background-color: white;"
+                + "-fx-background-radius: 15;"
         );
 
         VBox pembungkus = new VBox(form);
         pembungkus.setAlignment(Pos.TOP_CENTER);
-        pembungkus.setPadding(new Insets(35));
+        pembungkus.setPadding(new Insets(30));
         pembungkus.setStyle("-fx-background-color: " + LATAR + ";");
 
         halaman.setCenter(pembungkus);
 
-        stage.setTitle("EcoCampus - Buat Laporan");
-        stage.setScene(new Scene(halaman, 1150, 720));
-        stage.show();
+        tampilkanScene(
+                halaman,
+                "EcoCampus - Buat Laporan"
+        );
     }
 
-    // =========================
+    // =====================================================
     // RIWAYAT MAHASISWA
-    // =========================
+    // =====================================================
 
     public void tampilkanRiwayatMahasiswa() {
 
         BorderPane halaman = new BorderPane();
         halaman.setLeft(buatSidebarMahasiswa());
 
-        // Mengambil identitas mahasiswa yang sedang login
-        Mahasiswa mahasiswaAktif = (Mahasiswa) penggunaAktif;
-        String npm = mahasiswaAktif.getNpm();
+        Mahasiswa mahasiswa = (Mahasiswa) penggunaAktif;
 
-        Label judul = new Label("Riwayat Laporan");
-        judul.setFont(Font.font("Arial", 26));
-        judul.setTextFill(Color.web(HIJAU_TUA));
+        List<LaporanSampah> daftar =
+                laporanController.getLaporanByNpm(mahasiswa.getNpm());
 
-        Label sapaan = new Label(
-                "Berikut adalah seluruh laporan sampah yang pernah kamu buat."
-        );
-        sapaan.setTextFill(Color.web(ABU));
-
-        VBox header = new VBox(8, judul, sapaan);
-
-        // Mengambil laporan berdasarkan NPM mahasiswa
-        List<LaporanSampah> laporanMahasiswa =
-                laporanController.getLaporanByNpm(npm);
-
-        // Membuat tabel laporan mahasiswa
-        TableView<LaporanSampah> tabel = buatTabelLaporan();
-
-        tabel.setItems(
-                FXCollections.observableArrayList(laporanMahasiswa)
-        );
+        Label judul = judulHalaman("Riwayat Laporan");
 
         Label jumlah = new Label(
-                "Total laporan: " + laporanMahasiswa.size()
-        );
-        jumlah.setFont(Font.font("Arial", 14));
-        jumlah.setTextFill(Color.web(ABU));
-
-        VBox konten = new VBox(
-                20,
-                header,
-                jumlah,
-                tabel
+                "Total laporan: " + daftar.size()
         );
 
-        konten.setPadding(new Insets(30));
-        konten.setStyle("-fx-background-color: " + LATAR + ";");
+        TableView<LaporanSampah> tabel =
+                buatTabelLaporan(daftar);
 
-        VBox.setVgrow(tabel, Priority.ALWAYS);
+        VBox konten = new VBox(20, judul, jumlah, tabel);
+
+        aturKonten(konten, tabel);
 
         halaman.setCenter(konten);
 
-        stage.setTitle("EcoCampus - Riwayat Laporan");
-        stage.setScene(new Scene(halaman, 1150, 720));
-        stage.show();
+        tampilkanScene(
+                halaman,
+                "EcoCampus - Riwayat Laporan"
+        );
     }
 
-    // =========================
+    // =====================================================
     // DASHBOARD ADMIN
-    // =========================
+    // =====================================================
 
     public void tampilkanDashboardAdmin() {
 
         BorderPane halaman = new BorderPane();
         halaman.setLeft(buatSidebarAdmin());
 
-        Label judul = new Label("Dashboard Admin");
-        judul.setFont(Font.font("Arial", 26));
-        judul.setTextFill(Color.web(HIJAU_TUA));
+        List<LaporanSampah> aktif =
+                laporanController.getDaftarLaporanAktif();
 
-        Label sapaan = new Label(
-                "Kelola dan pantau seluruh laporan sampah kampus."
+        int totalArsip =
+                laporanController.getDaftarLaporanArsip().size();
+
+        Label judul = judulHalaman("Dashboard Admin");
+
+        Label keterangan = new Label(
+                "Ringkasan pengelolaan laporan sampah kampus."
         );
-        sapaan.setTextFill(Color.web(ABU));
 
         HBox statistik = new HBox(
                 15,
                 buatKartuStatistik(
-                        "Total Laporan",
-                        laporanController.getDaftarLaporan().size(),
+                        "Laporan Aktif",
+                        aktif.size(),
                         HIJAU_MUDA
                 ),
                 buatKartuStatistik(
@@ -653,17 +492,84 @@ public class EcoCampusGUI {
                         "#E4ECFA"
                 ),
                 buatKartuStatistik(
-                        "Selesai",
-                        hitungStatus("Selesai"),
+                        "Total Arsip",
+                        totalArsip,
                         "#DFF3E7"
                 )
         );
 
-        Label judulTabel = new Label("Seluruh Laporan Mahasiswa");
-        judulTabel.setFont(Font.font("Arial", 19));
-        judulTabel.setTextFill(Color.web(HIJAU_TUA));
+        Label judulTerbaru = new Label(
+                "5 Laporan Aktif Terbaru"
+        );
 
-        TableView<LaporanSampah> tabel = buatTabelLaporan();
+        List<LaporanSampah> terbaru =
+                new ArrayList<>(aktif);
+
+        Collections.reverse(terbaru);
+
+        if (terbaru.size() > 5) {
+            terbaru = new ArrayList<>(
+                    terbaru.subList(0, 5)
+            );
+        }
+
+        TableView<LaporanSampah> tabel =
+                buatTabelLaporan(terbaru);
+
+        Button lihatSemua =
+                tombolUtama("Lihat Semua Laporan");
+
+        lihatSemua.setOnAction(
+                e -> tampilkanSemuaLaporanAdmin()
+        );
+
+        VBox konten = new VBox(
+                22,
+                judul,
+                keterangan,
+                statistik,
+                judulTerbaru,
+                tabel,
+                lihatSemua
+        );
+
+        aturKonten(konten, tabel);
+
+        halaman.setCenter(konten);
+
+        tampilkanScene(
+                halaman,
+                "EcoCampus - Dashboard Admin"
+        );
+    }
+
+    // =====================================================
+    // SEMUA LAPORAN ADMIN
+    // =====================================================
+
+    public void tampilkanSemuaLaporanAdmin() {
+
+        BorderPane halaman = new BorderPane();
+        halaman.setLeft(buatSidebarAdmin());
+
+        Label judul = judulHalaman("Semua Laporan");
+
+        Label keterangan = new Label(
+                "Kelola laporan aktif dan ubah status penanganannya. "
+                + "Status Selesai akan otomatis memindahkan laporan ke Arsip."
+        );
+
+        keterangan.setWrapText(true);
+
+        List<LaporanSampah> aktif =
+                laporanController.getDaftarLaporanAktif();
+
+        TableView<LaporanSampah> tabel =
+                buatTabelLaporan(aktif);
+
+        Label jumlah = new Label(
+                "Jumlah laporan aktif: " + aktif.size()
+        );
 
         ComboBox<String> pilihanStatus = new ComboBox<>(
                 FXCollections.observableArrayList(
@@ -672,17 +578,19 @@ public class EcoCampusGUI {
                         "Selesai"
                 )
         );
+
         pilihanStatus.setPromptText("Pilih status baru");
 
-        Button ubahStatus = tombolUtama("Ubah Status");
+        Button ubahStatus =
+                tombolUtama("Simpan Status");
 
         Label pesan = new Label();
-        pesan.setTextFill(Color.web(HIJAU_TUA));
+        pesan.setWrapText(true);
 
         ubahStatus.setOnAction(e -> {
 
-            LaporanSampah laporan = tabel.getSelectionModel()
-                    .getSelectedItem();
+            LaporanSampah laporan =
+                    tabel.getSelectionModel().getSelectedItem();
 
             if (laporan == null) {
                 pesan.setText("Pilih laporan terlebih dahulu!");
@@ -690,68 +598,218 @@ public class EcoCampusGUI {
             }
 
             if (pilihanStatus.getValue() == null) {
-                pesan.setText("Pilih status baru terlebih dahulu!");
+                pesan.setText("Pilih status baru!");
                 return;
             }
 
-            boolean berhasil = laporanController.ubahStatusLaporan(
-                    laporan.getIdLaporan(),
-                    pilihanStatus.getValue()
-            );
+            try {
 
-            if (berhasil) {
-                tabel.refresh();
-                pesan.setText("Status laporan berhasil diperbarui!");
+                boolean berhasil =
+                        laporanController.ubahStatusLaporan(
+                                laporan.getIdLaporan(),
+                                pilihanStatus.getValue()
+                        );
 
-                tampilkanDashboardAdmin();
+                if (berhasil) {
+
+                    if ("Selesai".equals(pilihanStatus.getValue())) {
+
+                        tampilkanPesan(
+                                Alert.AlertType.INFORMATION,
+                                "Laporan Diarsipkan",
+                                "Status berhasil diubah menjadi Selesai. "
+                                + "Laporan otomatis masuk ke Arsip."
+                        );
+
+                    } else {
+
+                        tampilkanPesan(
+                                Alert.AlertType.INFORMATION,
+                                "Berhasil",
+                                "Status laporan berhasil diperbarui."
+                        );
+                    }
+
+                    tampilkanSemuaLaporanAdmin();
+
+                } else {
+
+                    pesan.setText(
+                            "Laporan tidak ditemukan atau sudah diarsipkan."
+                    );
+                }
+
+            } catch (RuntimeException ex) {
+                pesan.setText(ex.getMessage());
             }
         });
 
-        HBox aksi = new HBox(12, pilihanStatus, ubahStatus, pesan);
-        aksi.setAlignment(Pos.CENTER_LEFT);
-
-        VBox konten = new VBox(
-                22,
-                judul,
-                sapaan,
-                statistik,
-                judulTabel,
-                tabel,
-                aksi
+        HBox aksi = new HBox(
+                12,
+                pilihanStatus,
+                ubahStatus
         );
 
-        konten.setPadding(new Insets(30));
-        konten.setStyle("-fx-background-color: " + LATAR + ";");
+        VBox konten = new VBox(
+                18,
+                judul,
+                keterangan,
+                jumlah,
+                tabel,
+                aksi,
+                pesan
+        );
 
-        VBox.setVgrow(tabel, Priority.ALWAYS);
+        aturKonten(konten, tabel);
 
         halaman.setCenter(konten);
 
-        stage.setTitle("EcoCampus - Dashboard Admin");
-        stage.setScene(new Scene(halaman, 1200, 750));
-        stage.show();
+        tampilkanScene(
+                halaman,
+                "EcoCampus - Semua Laporan"
+        );
     }
 
-    // =========================
+    // =====================================================
+    // ARSIP LAPORAN ADMIN
+    // =====================================================
+
+    public void tampilkanArsipLaporan() {
+
+        BorderPane halaman = new BorderPane();
+        halaman.setLeft(buatSidebarAdmin());
+
+        Label judul = judulHalaman("Arsip Laporan");
+
+        Label keterangan = new Label(
+                "Daftar laporan yang sudah selesai ditangani."
+        );
+
+        List<LaporanSampah> arsip =
+                laporanController.getDaftarLaporanArsip();
+
+        TableView<LaporanSampah> tabel =
+                buatTabelLaporan(arsip);
+
+        Label jumlah = new Label(
+                "Jumlah laporan di arsip: " + arsip.size()
+        );
+
+        Button kembalikan = tombolSekunder(
+                "Kembalikan ke Laporan Aktif"
+        );
+
+        Label pesan = new Label();
+        pesan.setWrapText(true);
+
+        kembalikan.setOnAction(e -> {
+
+            LaporanSampah laporan =
+                    tabel.getSelectionModel().getSelectedItem();
+
+            if (laporan == null) {
+                pesan.setText("Pilih laporan terlebih dahulu!");
+                return;
+            }
+
+            Alert konfirmasi = new Alert(
+                    Alert.AlertType.CONFIRMATION
+            );
+
+            konfirmasi.setTitle("Konfirmasi");
+            konfirmasi.setHeaderText("Kembalikan laporan?");
+            konfirmasi.setContentText(
+                    "Laporan #" + laporan.getIdLaporan()
+                    + " akan dikembalikan ke daftar aktif."
+            );
+
+            if (konfirmasi.showAndWait().orElse(ButtonType.CANCEL)
+                    != ButtonType.OK) {
+                return;
+            }
+
+            try {
+
+                boolean berhasil =
+                        laporanController.kembalikanLaporan(
+                                laporan.getIdLaporan()
+                        );
+
+                if (berhasil) {
+
+                    tampilkanPesan(
+                            Alert.AlertType.INFORMATION,
+                            "Berhasil",
+                            "Laporan berhasil dikembalikan."
+                    );
+
+                    tampilkanArsipLaporan();
+
+                } else {
+
+                    pesan.setText("Laporan gagal dikembalikan.");
+                }
+
+            } catch (RuntimeException ex) {
+                pesan.setText(ex.getMessage());
+            }
+        });
+
+        VBox konten = new VBox(
+                18,
+                judul,
+                keterangan,
+                jumlah,
+                tabel,
+                kembalikan,
+                pesan
+        );
+
+        aturKonten(konten, tabel);
+
+        halaman.setCenter(konten);
+
+        tampilkanScene(
+                halaman,
+                "EcoCampus - Arsip Laporan"
+        );
+    }
+
+    // =====================================================
     // SIDEBAR MAHASISWA
-    // =========================
+    // =====================================================
 
     private VBox buatSidebarMahasiswa() {
 
-        Label logo = new Label("🌿 EcoCampus");
+        Label logo = new Label("EcoCampus");
         logo.setFont(Font.font("Arial", 22));
         logo.setTextFill(Color.WHITE);
 
-        Button beranda = tombolMenu("⌂   Dashboard Mahasiswa");
-        Button laporan = tombolMenu("＋   Buat Laporan");
-        Button riwayat = tombolMenu("▤   Riwayat Laporan");
-        Button logout = tombolMenu("⇥   Keluar");
-        
-        beranda.setOnAction(e -> tampilkanBerandaMahasiswa());
-        beranda.setOnAction(e -> tampilkanDashboardMahasiswa());
-        laporan.setOnAction(e -> tampilkanFormLaporan());
-        riwayat.setOnAction(e -> tampilkanRiwayatMahasiswa());
-        logout.setOnAction(e -> tampilkanLogin());
+        Button dashboard =
+                tombolMenu("Dashboard Mahasiswa");
+
+        Button laporan =
+                tombolMenu("Buat Laporan");
+
+        Button riwayat =
+                tombolMenu("Riwayat Laporan");
+
+        Button logout =
+                tombolMenu("Keluar");
+
+        dashboard.setOnAction(
+                e -> tampilkanDashboardMahasiswa()
+        );
+
+        laporan.setOnAction(
+                e -> tampilkanFormLaporan()
+        );
+
+        riwayat.setOnAction(
+                e -> tampilkanRiwayatMahasiswa()
+        );
+
+        logout.setOnAction(e -> keluar());
 
         Region ruang = new Region();
         VBox.setVgrow(ruang, Priority.ALWAYS);
@@ -760,37 +818,53 @@ public class EcoCampusGUI {
                 18,
                 logo,
                 new Separator(),
-                beranda,
+                dashboard,
                 laporan,
                 riwayat,
                 ruang,
                 logout
         );
 
-        sidebar.setPadding(new Insets(25, 18, 25, 18));
-        sidebar.setPrefWidth(235);
-        sidebar.setStyle("-fx-background-color: " + HIJAU_TUA + ";");
+        aturSidebar(sidebar);
 
         return sidebar;
     }
 
-    // =========================
+    // =====================================================
     // SIDEBAR ADMIN
-    // =========================
+    // =====================================================
 
     private VBox buatSidebarAdmin() {
 
-        Label logo = new Label("🌿 EcoCampus");
+        Label logo = new Label("EcoCampus");
         logo.setFont(Font.font("Arial", 22));
         logo.setTextFill(Color.WHITE);
 
-        Button beranda = tombolMenu("⌂   Dashboard");
-        Button laporan = tombolMenu("▤   Semua Laporan");
-        Button logout = tombolMenu("⇥   Keluar");
+        Button dashboard =
+                tombolMenu("Dashboard");
 
-        beranda.setOnAction(e -> tampilkanDashboardAdmin());
-        laporan.setOnAction(e -> tampilkanDashboardAdmin());
-        logout.setOnAction(e -> tampilkanLogin());
+        Button semuaLaporan =
+                tombolMenu("Semua Laporan");
+
+        Button arsip =
+                tombolMenu("Arsip Laporan");
+
+        Button logout =
+                tombolMenu("Keluar");
+
+        dashboard.setOnAction(
+                e -> tampilkanDashboardAdmin()
+        );
+
+        semuaLaporan.setOnAction(
+                e -> tampilkanSemuaLaporanAdmin()
+        );
+
+        arsip.setOnAction(
+                e -> tampilkanArsipLaporan()
+        );
+
+        logout.setOnAction(e -> keluar());
 
         Region ruang = new Region();
         VBox.setVgrow(ruang, Priority.ALWAYS);
@@ -799,32 +873,39 @@ public class EcoCampusGUI {
                 18,
                 logo,
                 new Separator(),
-                beranda,
-                laporan,
+                dashboard,
+                semuaLaporan,
+                arsip,
                 ruang,
                 logout
         );
 
-        sidebar.setPadding(new Insets(25, 18, 25, 18));
-        sidebar.setPrefWidth(235);
-        sidebar.setStyle("-fx-background-color: " + HIJAU_TUA + ";");
+        aturSidebar(sidebar);
 
         return sidebar;
     }
 
-    // =========================
+    // =====================================================
     // TABEL LAPORAN
-    // =========================
+    // =====================================================
 
     private TableView<LaporanSampah> buatTabelLaporan() {
 
-        TableView<LaporanSampah> tabel = new TableView<>();
+        TableView<LaporanSampah> tabel =
+                new TableView<>();
 
         TableColumn<LaporanSampah, Integer> kolomId =
                 new TableColumn<>("ID");
 
         kolomId.setCellValueFactory(
                 new PropertyValueFactory<>("idLaporan")
+        );
+
+        TableColumn<LaporanSampah, String> kolomNpm =
+                new TableColumn<>("NPM Pelapor");
+
+        kolomNpm.setCellValueFactory(
+                new PropertyValueFactory<>("npmPelapor")
         );
 
         TableColumn<LaporanSampah, String> kolomLokasi =
@@ -857,16 +938,11 @@ public class EcoCampusGUI {
 
         tabel.getColumns().addAll(
                 kolomId,
+                kolomNpm,
                 kolomLokasi,
                 kolomJenis,
                 kolomDeskripsi,
                 kolomStatus
-        );
-
-        tabel.setItems(
-                FXCollections.observableArrayList(
-                        laporanController.getDaftarLaporan()
-                )
         );
 
         tabel.setColumnResizePolicy(
@@ -878,29 +954,50 @@ public class EcoCampusGUI {
         return tabel;
     }
 
-    // =========================
+    private TableView<LaporanSampah> buatTabelLaporan(
+            List<LaporanSampah> daftar) {
+
+        TableView<LaporanSampah> tabel =
+                buatTabelLaporan();
+
+        tabel.setItems(
+                FXCollections.observableArrayList(daftar)
+        );
+
+        return tabel;
+    }
+
+    // =====================================================
     // KARTU STATISTIK
-    // =========================
+    // =====================================================
 
     private VBox buatKartuStatistik(
             String judul,
             int angka,
             String warna) {
 
-        Label labelJudul = new Label(judul);
-        labelJudul.setTextFill(Color.web(ABU));
-        labelJudul.setFont(Font.font("Arial", 13));
+        Label nama = new Label(judul);
+        nama.setTextFill(Color.web(ABU));
 
-        Label labelAngka = new Label(String.valueOf(angka));
-        labelAngka.setFont(Font.font("Arial", 27));
-        labelAngka.setTextFill(Color.web(HIJAU_TUA));
+        Label nilai = new Label(
+                String.valueOf(angka)
+        );
 
-        VBox kartu = new VBox(12, labelJudul, labelAngka);
+        nilai.setFont(Font.font("Arial", 27));
+        nilai.setTextFill(Color.web(HIJAU_TUA));
+
+        VBox kartu = new VBox(
+                12,
+                nama,
+                nilai
+        );
+
         kartu.setPadding(new Insets(20));
         kartu.setMinWidth(130);
+
         kartu.setStyle(
-                "-fx-background-color: " + warna + ";" +
-                "-fx-background-radius: 12;"
+                "-fx-background-color: " + warna + ";"
+                + "-fx-background-radius: 12;"
         );
 
         HBox.setHgrow(kartu, Priority.ALWAYS);
@@ -908,16 +1005,16 @@ public class EcoCampusGUI {
         return kartu;
     }
 
-    // =========================
-    // HITUNG STATUS LAPORAN
-    // =========================
+    // =====================================================
+    // HITUNG STATUS AKTIF
+    // =====================================================
 
     private int hitungStatus(String status) {
 
         int jumlah = 0;
 
         for (LaporanSampah laporan :
-                laporanController.getDaftarLaporan()) {
+                laporanController.getDaftarLaporanAktif()) {
 
             if (status.equals(laporan.getStatus())) {
                 jumlah++;
@@ -927,22 +1024,93 @@ public class EcoCampusGUI {
         return jumlah;
     }
 
-    // =========================
-    // KOMPONEN TOMBOL
-    // =========================
+    // =====================================================
+    // KOMPONEN GUI
+    // =====================================================
+
+    private Label judulHalaman(String teks) {
+
+        Label judul = new Label(teks);
+        judul.setFont(Font.font("Arial", 26));
+        judul.setTextFill(Color.web(HIJAU_TUA));
+
+        return judul;
+    }
+
+    private VBox buatCard(
+            javafx.scene.Node... isi) {
+
+        VBox card = new VBox(18, isi);
+        card.setPadding(new Insets(35));
+        card.setMaxWidth(440);
+
+        card.setStyle(
+                "-fx-background-color: white;"
+                + "-fx-background-radius: 18;"
+                + "-fx-effect: dropshadow(gaussian, "
+                + "rgba(0,0,0,0.12), 20, 0, 0, 5);"
+        );
+
+        return card;
+    }
+
+    private void aturKonten(
+            VBox konten,
+            TableView<?> tabel) {
+
+        konten.setPadding(new Insets(30));
+
+        konten.setStyle(
+                "-fx-background-color: " + LATAR + ";"
+        );
+
+        VBox.setVgrow(tabel, Priority.ALWAYS);
+    }
+
+    private void aturSidebar(VBox sidebar) {
+
+        sidebar.setPadding(
+                new Insets(25, 18, 25, 18)
+        );
+
+        sidebar.setPrefWidth(235);
+
+        sidebar.setStyle(
+                "-fx-background-color: " + HIJAU_TUA + ";"
+        );
+    }
+
+    private void aturInput(Control input) {
+
+        input.setStyle(
+                "-fx-background-color: #F7F9F7;"
+                + "-fx-border-color: #DCE6DE;"
+                + "-fx-border-radius: 7;"
+                + "-fx-background-radius: 7;"
+                + "-fx-padding: 10;"
+        );
+    }
+
+    // =====================================================
+    // TOMBOL
+    // =====================================================
 
     private Button tombolUtama(String teks) {
 
         Button tombol = new Button(teks);
+
         tombol.setPrefHeight(40);
-        tombol.setPadding(new Insets(10, 20, 10, 20));
+        tombol.setPadding(
+                new Insets(10, 20, 10, 20)
+        );
+
         tombol.setStyle(
-                "-fx-background-color: " + HIJAU_TUA + ";" +
-                "-fx-text-fill: white;" +
-                "-fx-font-size: 13px;" +
-                "-fx-font-weight: bold;" +
-                "-fx-background-radius: 8;" +
-                "-fx-cursor: hand;"
+                "-fx-background-color: " + HIJAU_TUA + ";"
+                + "-fx-text-fill: white;"
+                + "-fx-font-size: 13px;"
+                + "-fx-font-weight: bold;"
+                + "-fx-background-radius: 8;"
+                + "-fx-cursor: hand;"
         );
 
         return tombol;
@@ -951,14 +1119,18 @@ public class EcoCampusGUI {
     private Button tombolSekunder(String teks) {
 
         Button tombol = new Button(teks);
+
         tombol.setPrefHeight(40);
-        tombol.setPadding(new Insets(10, 20, 10, 20));
+        tombol.setPadding(
+                new Insets(10, 20, 10, 20)
+        );
+
         tombol.setStyle(
-                "-fx-background-color: " + HIJAU_MUDA + ";" +
-                "-fx-text-fill: " + HIJAU_TUA + ";" +
-                "-fx-font-size: 13px;" +
-                "-fx-background-radius: 8;" +
-                "-fx-cursor: hand;"
+                "-fx-background-color: " + HIJAU_MUDA + ";"
+                + "-fx-text-fill: " + HIJAU_TUA + ";"
+                + "-fx-font-size: 13px;"
+                + "-fx-background-radius: 8;"
+                + "-fx-cursor: hand;"
         );
 
         return tombol;
@@ -967,30 +1139,37 @@ public class EcoCampusGUI {
     private Button tombolMenu(String teks) {
 
         Button tombol = new Button(teks);
+
         tombol.setMaxWidth(Double.MAX_VALUE);
         tombol.setAlignment(Pos.CENTER_LEFT);
-        tombol.setPadding(new Insets(12, 15, 12, 15));
+        tombol.setPadding(
+                new Insets(12, 15, 12, 15)
+        );
+
         tombol.setStyle(
-                "-fx-background-color: transparent;" +
-                "-fx-text-fill: white;" +
-                "-fx-font-size: 14px;" +
-                "-fx-background-radius: 8;" +
-                "-fx-cursor: hand;"
+                "-fx-background-color: transparent;"
+                + "-fx-text-fill: white;"
+                + "-fx-font-size: 14px;"
+                + "-fx-background-radius: 8;"
+                + "-fx-cursor: hand;"
         );
 
         return tombol;
     }
 
-    private void aturInput(Control input) {
+    // =====================================================
+    // LOGOUT
+    // =====================================================
 
-        input.setStyle(
-                "-fx-background-color: #F7F9F7;" +
-                "-fx-border-color: #DCE6DE;" +
-                "-fx-border-radius: 7;" +
-                "-fx-background-radius: 7;" +
-                "-fx-padding: 10;"
-        );
+    private void keluar() {
+
+        penggunaAktif = null;
+        tampilkanLogin();
     }
+
+    // =====================================================
+    // ALERT
+    // =====================================================
 
     private void tampilkanPesan(
             Alert.AlertType tipe,
@@ -998,9 +1177,28 @@ public class EcoCampusGUI {
             String isi) {
 
         Alert alert = new Alert(tipe);
+
         alert.setTitle(judul);
         alert.setHeaderText(null);
         alert.setContentText(isi);
+
         alert.showAndWait();
+    }
+
+    // =====================================================
+    // MENAMPILKAN SCENE
+    // =====================================================
+
+    private void tampilkanScene(
+            BorderPane halaman,
+            String judul) {
+
+        stage.setTitle(judul);
+
+        stage.setScene(
+                new Scene(halaman, 1200, 750)
+        );
+
+        stage.show();
     }
 }
