@@ -19,6 +19,11 @@ public class Mahasiswa extends Pengguna {
         super(nama, username, password);
         this.npm = npm;
     }
+    
+    @Override
+    public String getRole() {
+        return "Mahasiswa";
+    }
     /**
      * Mengambil NPM mahasiswa.
      *

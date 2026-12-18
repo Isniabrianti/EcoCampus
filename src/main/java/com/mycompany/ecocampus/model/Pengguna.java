@@ -29,6 +29,9 @@ public abstract class Pengguna {
     public String getNama() {
         return nama;
     }
+    
+    public abstract String getRole();
+    
     /**
      * Mengambil username pengguna.
      *

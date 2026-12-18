@@ -19,6 +19,12 @@ public class Admin extends Pengguna {
         super(nama, username, password);
         this.idAdmin = idAdmin;
     }
+    
+    @Override
+    public String getRole() {
+        return "Admin";
+    }
+    
     /**
      * Mengambil ID Admin.
      *
